@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <title>Classifique os Animais</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0fdf4;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      font-size: 2em;
+      margin-bottom: 10px;
+    }
+    p {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #444;
+    }
+    .animais, .colunas {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+    }
+    .animal {
+      width: 200px;
+      background: white;
+      padding: 10px;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      cursor: grab;
+    }
+    .coluna {
+      flex: 1;
+      min-width: 200px;
+      min-height: 250px;
+      background: #bbf7d0;
+      border-radius: 12px;
+      padding: 10px;
+      box-shadow: inset 0 0 5px rgba(0,0,0,0.1);
+    }
+    .coluna h2 {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .dropzone {
+      min-height: 150px;
+    }
+    .item {
+      background: #fff;
+      padding: 5px;
+      border-radius: 8px;
+      margin-bottom: 5px;
+      font-weight: bold;
+      text-align: center;
+    }
+    .botoes {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 20px;
+    }
+    button {
+      padding: 10px 20px;
+      background: #16a34a;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1em;
+    }
+    button:hover {
+      background: #15803d;
+    }
+    .btn-reiniciar {
+      background: #dc2626;
+    }
+    .btn-reiniciar:hover {
+      background: #b91c1c;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎮 Classifique os Animais!</h1>
+  <p>Arraste cada animal para a coluna correta segundo sua característica.</p>
+
+  <div class="animais" id="animais"></div>
+
+  <div class="colunas mt-10">
+    <div class="coluna" data-categoria="Herbívoros">
+      <h2>Herbívoros</h2>
+      <div class="dropzone"></div>
+    </div>
+    <div class="coluna" data-categoria="Carnívoros">
+      <h2>Carnívoros</h2>
+      <div class="dropzone"></div>
+    </div>
+    <div class="coluna" data-categoria="Onívoros">
+      <h2>Onívoros</h2>
+      <div class="dropzone"></div>
+    </div>
+    <div class="coluna" data-categoria="Folívoros">
+      <h2>Folívoros</h2>
+      <div class="dropzone"></div>
+    </div>
+    <div class="coluna" data-categoria="Carroñeros">
+      <h2>Carroñeros</h2>
+      <div class="dropzone"></div>
+    </div>
+  </div>
+
+  <div class="botoes">
+    <button onclick="verificar()">Verificar Respostas</button>
+    <button class="btn-reiniciar" onclick="reiniciar()">Reiniciar Jogo</button>
+  </div>
+
+  <script>
+    const animais = [
+      { nome: "Vaca 🐄", caracteristica: "Estômago com 4 compartimentos para digerir capim.", categoria: "Herbívoros" },
+      { nome: "Coelho 🐇", caracteristica: "Dentes que nunca param de crescer para roer plantas.", categoria: "Herbívoros" },
+      { nome: "Girafa 🦒", caracteristica: "Pescoço longo para alcançar folhas altas.", categoria: "Herbívoros" },
+
+      { nome: "Leão 🦁", caracteristica: "Caçador social que vive em bandos.", categoria: "Carnívoros" },
+      { nome: "Tubarão branco 🦈", caracteristica: "Olfato muito desenvolvido para detectar presas.", categoria: "Carnívoros" },
+      { nome: "Águia 🦅", caracteristica: "Visão aguçada para caçar de grandes alturas.", categoria: "Carnívoros" },
+
+      { nome: "Urso 🐻", caracteristica: "Come desde peixes até frutas da estação.", categoria: "Onívoros" },
+      { nome: "Humano 👤", caracteristica: "Capaz de se adaptar a uma dieta variada.", categoria: "Onívoros" },
+      { nome: "Galinha 🐔", caracteristica: "Bica tanto grãos quanto insetos.", categoria: "Onívoros" },
+
+      { nome: "Coala 🐨", caracteristica: "Alimenta-se quase só de eucalipto.", categoria: "Folívoros" },
+      { nome: "Panda 🐼", caracteristica: "Dieta baseada em bambu.", categoria: "Folívoros" },
+      { nome: "Preguiça 🦥", caracteristica: "Digestão muito lenta das folhas.", categoria: "Folívoros" },
+
+      { nome: "Abutre 🦅", caracteristica: "Ácidos estomacais fortes contra bactérias.", categoria: "Carroñeros" },
+      { nome: "Hiena 🐆", caracteristica: "Mandíbulas poderosas para triturar ossos.", categoria: "Carroñeros" },
+      { nome: "Urubu negro 🐦", caracteristica: "Localiza carniça principalmente com a visão.", categoria: "Carroñeros" },
+    ];
+
+    const animaisDiv = document.getElementById("animais");
+
+    function carregarAnimais() {
+      animaisDiv.innerHTML = "";
+      animais.forEach(a => {
+        const div = document.createElement("div");
+        div.classList.add("animal");
+        div.setAttribute("draggable", "true");
+        div.setAttribute("data-nome", a.nome);
+        div.setAttribute("data-categoria", a.categoria);
+        div.innerHTML = `<strong>${a.nome}</strong><br><small>${a.caracteristica}</small>`;
+        div.addEventListener("dragstart", dragStart);
+        animaisDiv.appendChild(div);
+      });
+    }
+
+    carregarAnimais();
+
+    function dragStart(e) {
+      e.dataTransfer.setData("text", e.target.getAttribute("data-nome"));
+    }
+
+    document.querySelectorAll(".dropzone").forEach(zone => {
+      zone.addEventListener("dragover", e => e.preventDefault());
+      zone.addEventListener("drop", e => {
+        e.preventDefault();
+        const nome = e.dataTransfer.getData("text");
+        const animal = document.querySelector(`[data-nome='${nome}']`);
+        if (animal) {
+          e.target.appendChild(animal);
+        }
+      });
+    });
+
+    function verificar() {
+      let pontos = 0;
+      animais.forEach(a => {
+        const coluna = document.querySelector(`.coluna[data-categoria='${a.categoria}'] .dropzone`);
+        if ([...coluna.children].some(x => x.getAttribute("data-nome") === a.nome)) {
+          pontos++;
+        }
+      });
+      alert(`Você acertou ${pontos} de ${animais.length}!`);
+    }
+
+    function reiniciar() {
+      carregarAnimais();
+      document.querySelectorAll(".dropzone").forEach(zone => zone.innerHTML = "");
+    }
+  </script>
+</body>
+</html>
